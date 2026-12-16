@@ -10,37 +10,36 @@ log_configuration:
 
 processes:
   postgres:
-    disabled: false
     command: docker compose up postgres
     ready_log_line: "database system is ready to accept connections"
     log_location: ./logs/postgres.log
+    availability:
+      exit_on_end: true
     shutdown:
-      command: docker compose down postgres -t 30
+      command: docker compose down postgres -t 5
+      timeout_seconds: 10
 
   web:
-    disabled: false
     command: |
       uv sync --locked &&
       uv run python manage.py migrate &&
       uv run python manage.py runserver 127.0.0.1:8000
     ready_log_line: "Watching for file changes with StatReloader"
     log_location: ./logs/web.log
-    availability:
-      exit_on_end: true
     depends_on:
       postgres:
         condition: process_log_ready
+    availability:
+      exit_on_end: true
     shutdown:
-      signal: 15
-      timeout_seconds: 5
+      timeout_seconds: 10
 
   worker:
     disabled: true
     command: uv run python manage.py run_watch
     log_location: ./logs/worker.log
-    availability:
-      restart: "no"
-      exit_on_end: false
     depends_on:
       postgres:
         condition: process_log_ready
+    availability:
+      exit_on_end: false

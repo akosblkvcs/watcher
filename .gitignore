@@ -1,6 +1,7 @@
-# OS / IDE
-.vscode/
+# OS
 .DS_Store
+Thumbs.db
+*:Zone.Identifier
 
 # Environment
 .env
@@ -8,12 +9,7 @@
 !.env.example
 
 # Python
-.venv/
 __pycache__/
-.ruff_cache/
-*.egg-info/
-staticfiles/
 
-# Logs
-logs/*
-!logs/.gitkeep
+# Runtime
+logs/
