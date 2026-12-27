@@ -1,6 +1,6 @@
 """HTML text extraction via CSS and XPath selectors."""
 
-from typing import Any, cast
+from typing import Any
 
 from lxml import html
 
@@ -15,13 +15,8 @@ def extract_texts(html_text: str, selector_type: str, selector: str) -> list[str
     if selector_type == Target.SelectorType.CSS.value:
         nodes = doc.cssselect(selector)
     elif selector_type == Target.SelectorType.XPATH.value:
-        nodes_obj = doc.xpath(selector)
-        if isinstance(nodes_obj, list):
-            nodes = cast(list[Any], nodes_obj)
-        elif isinstance(nodes_obj, tuple):
-            nodes = list(cast(tuple[Any, ...], nodes_obj))
-        else:
-            nodes = [nodes_obj]
+        found = doc.xpath(selector)
+        nodes = list(found) if isinstance(found, list | tuple) else [found]
     else:
         raise ValueError(f"Unsupported selector_type: {selector_type}")
 

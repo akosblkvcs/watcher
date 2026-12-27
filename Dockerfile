@@ -1,63 +1,39 @@
-# Base stage
+# Base
 FROM python:3.14-slim AS base
+FROM ghcr.io/astral-sh/uv:0.13.13 AS uv
 
+# Build
+FROM base AS build
+COPY --from=uv /uv /bin/
 WORKDIR /app
-
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    UV_LINK_MODE=copy
-
-COPY --from=ghcr.io/astral-sh/uv:0.10.9 /uv /uvx /bin/
-
-# Builder stage for production
-FROM base AS builder
-
-COPY pyproject.toml uv.lock ./
-
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev --compile-bytecode --group prod
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    uv sync --locked --no-dev --group prod
 
-COPY manage.py ./
-COPY config ./config
-COPY watch ./watch
-COPY templates ./templates
-COPY static ./static
-
-RUN DJANGO_SETTINGS_MODULE=config.settings_build \
-    /app/.venv/bin/python manage.py collectstatic --noinput
-
-# Production stage
-FROM python:3.14-slim AS production
-
-WORKDIR /app
-
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    PATH="/app/.venv/bin:$PATH" \
-    DJANGO_SETTINGS_MODULE=config.settings \
-    ENVIRONMENT=production \
-    DEBUG=False
-
+# Run
+FROM base
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends wget \
+    && apt-get install --yes --no-install-recommends wget \
     && rm -rf /var/lib/apt/lists/*
-
-RUN addgroup --system appgroup \
-    && adduser --system --ingroup appgroup appuser
-
-COPY --from=builder --chown=appuser:appgroup /app/.venv /app/.venv
-COPY --from=builder --chown=appuser:appgroup /app/manage.py /app/manage.py
-COPY --from=builder --chown=appuser:appgroup /app/config /app/config
-COPY --from=builder --chown=appuser:appgroup /app/watch /app/watch
-COPY --from=builder --chown=appuser:appgroup /app/templates /app/templates
-COPY --from=builder --chown=appuser:appgroup /app/staticfiles /app/staticfiles
-
+RUN addgroup --system --gid 101 appgroup \
+    && adduser --system --uid 100 --ingroup appgroup appuser
+WORKDIR /app
+ENV PATH=/app/.venv/bin:$PATH \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+COPY --from=build /app/.venv .venv
+COPY manage.py ./
+COPY config config
+COPY static static
+COPY templates templates
+COPY watch watch
+RUN DJANGO_SETTINGS_MODULE=config.settings_build python manage.py collectstatic --noinput
 USER appuser
-
 EXPOSE 8000
-
-STOPSIGNAL SIGTERM
-
 CMD ["sh", "-c", "\
      python manage.py migrate --noinput && \
      exec gunicorn \
