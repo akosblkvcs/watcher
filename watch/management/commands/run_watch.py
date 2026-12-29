@@ -4,8 +4,6 @@ Usage:
     python manage.py run_watch
 """
 
-from typing import Any
-
 from django.core.management.base import BaseCommand
 
 from watch.services.runner import run_all
@@ -16,7 +14,7 @@ class Command(BaseCommand):
 
     help = "Check all active watch targets once."
 
-    def handle(self, *args: Any, **options: Any) -> None:
+    def handle(self, *_args: object, **_options: object) -> None:
         """Execute the run and print a summary."""
         result = run_all()
 

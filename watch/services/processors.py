@@ -22,12 +22,7 @@ def min_value(values: list[str], config: dict[str, Any]) -> str:
     for v in values:
         clean_v = re.sub(r"\s+", "", v)
 
-        if is_comma:
-            # Assumes dot is the thousands separator: 1.234,56 -> 1234.56
-            text = clean_v.replace(".", "").replace(",", ".")
-        else:
-            # Assumes comma is the thousands separator: 1,234.56 -> 1234.56
-            text = clean_v.replace(",", "")
+        text = clean_v.replace(".", "").replace(",", ".") if is_comma else clean_v.replace(",", "")
 
         if match := re.search(r"\d+(?:\.\d+)?", text):
             nums.append(float(match.group(0)))
