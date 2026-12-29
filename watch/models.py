@@ -78,7 +78,7 @@ class Target(models.Model):
     updated_at: models.DateTimeField[datetime, datetime] = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ["name"]
+        ordering = ("name",)
 
     def __str__(self) -> str:
         """Return the target's display name."""
@@ -104,7 +104,7 @@ class Run(models.Model):
     )
 
     class Meta:
-        ordering = ["-id"]
+        ordering = ("-id",)
 
     def __str__(self) -> str:
         """Return a short description of the run."""
@@ -143,7 +143,7 @@ class Observation(models.Model):
     )
 
     class Meta:
-        ordering = ["-id"]
+        ordering = ("-id",)
 
     def __str__(self) -> str:
         """Return a short description of the observation."""

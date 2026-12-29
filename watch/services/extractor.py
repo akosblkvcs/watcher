@@ -25,12 +25,14 @@ def extract_texts(html_text: str, selector_type: str, selector: str) -> list[str
     return [stripped for t in texts if (stripped := t.strip())]
 
 
-def _node_text(node: Any) -> str:
+def _node_text(node: object) -> str:
     """Extract string content from a parsed lxml node."""
     if isinstance(node, str):
         return node
 
-    if hasattr(node, "text_content") and callable(node.text_content):
-        return str(node.text_content())
+    text_content = getattr(node, "text_content", None)
+
+    if callable(text_content):
+        return str(text_content())
 
     return str(node)

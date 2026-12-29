@@ -10,7 +10,7 @@ class TargetForm(forms.ModelForm[Target]):
 
     class Meta:
         model = Target
-        fields = [
+        fields = (
             "name",
             "url",
             "selector_type",
@@ -18,11 +18,11 @@ class TargetForm(forms.ModelForm[Target]):
             "processor_type",
             "processor_config",
             "active",
-        ]
+        )
         widgets: ClassVar[dict[str, forms.Widget]] = {
             "selector": forms.TextInput(),
             "processor_config": forms.Textarea(attrs={"rows": 3}),
         }
-        help_texts = {
+        help_texts: ClassVar[dict[str, str]] = {
             "processor_config": 'Optional JSON, e.g. {"decimal_sep": ","}',
         }
